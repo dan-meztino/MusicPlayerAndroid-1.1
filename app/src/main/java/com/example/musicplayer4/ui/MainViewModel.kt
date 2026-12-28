@@ -384,7 +384,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun setSpeed(value: Float) { speed = value; controller?.setPlaybackSpeed(value) }
+    fun setPlaybackSpeed(value: Float) { speed = value; controller?.setPlaybackSpeed(value) }
 
     /** Poll the player (called twice a second by the UI). */
     fun tick() {
