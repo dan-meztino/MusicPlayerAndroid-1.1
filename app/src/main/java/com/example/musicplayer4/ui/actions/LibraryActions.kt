@@ -117,8 +117,10 @@ class LibraryActions(private val vm: MainViewModel) {
                     }
                     if (playlistName != null && ids.isNotEmpty()) {
                         var final = playlistName; var n = 2
-                        while (!lib.validPlaylistName(final)) final = "$playlistName ($n)".also { n++ }
-                        lib.createPlaylist(final, ids)
+                        val relPath = vm.files.relative(copy) ?: continue
+                        val id = if (useTags) lib.addSong(relPath, meta.durationSeconds, meta.title, meta.artists, meta.albums, meta.genres)
+                                 else lib.addSong(relPath, meta.durationSeconds)
+
                     }
                 }
                 Triple(added, duplicates, failed)
