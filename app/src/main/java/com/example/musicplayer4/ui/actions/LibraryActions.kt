@@ -107,20 +107,19 @@ class LibraryActions(private val vm: MainViewModel) {
                             // already there: still put the existing song into the new playlist
                             lib.allSongs().firstOrNull { vm.files.file(it.path).name.equals(name, true) }?.let { ids += it.id }
                             duplicates++; continue
-                        }
+                                              }
                         val copy = vm.files.copyFromUri(uri, name) ?: run { failed++; null } ?: continue
                         val meta = vm.files.readMeta(copy)
-                        val id = if (useTags) lib.addSong(vm.files.relative(copy), meta.durationSeconds, meta.title, meta.artists, meta.albums, meta.genres)
-                                 else lib.addSong(vm.files.relative(copy), meta.durationSeconds)
+                        val relPath = vm.files.relative(copy) ?: continue
+                        val id = if (useTags) lib.addSong(relPath, meta.durationSeconds, meta.title, meta.artists, meta.albums, meta.genres)
+                                 else lib.addSong(relPath, meta.durationSeconds)
                         ids += id; added++
                         known += copy.name.lowercase() to copy.length()
                     }
                     if (playlistName != null && ids.isNotEmpty()) {
                         var final = playlistName; var n = 2
-                        val relPath = vm.files.relative(copy) ?: continue
-                        val id = if (useTags) lib.addSong(relPath, meta.durationSeconds, meta.title, meta.artists, meta.albums, meta.genres)
-                                 else lib.addSong(relPath, meta.durationSeconds)
-
+                        while (!lib.validPlaylistName(final)) final = "$playlistName ($n)".also { n++ }
+                        lib.createPlaylist(final, ids)
                     }
                 }
                 Triple(added, duplicates, failed)
