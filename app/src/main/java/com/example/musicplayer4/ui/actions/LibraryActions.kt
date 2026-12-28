@@ -39,7 +39,8 @@ class LibraryActions(private val vm: MainViewModel) {
                     for (s in lib.allSongs()) {
                         if (vm.files.exists(s.path)) continue
                         val hit = index[s.path.substringAfterLast('/').lowercase()] ?: continue
-                        lib.setPath(s.id, vm.files.relative(hit)); n++
+                        val rel = vm.files.relative(hit) ?: continue
+                        lib.setPath(s.id, rel); n++
                     }
                 }
                 n
@@ -107,7 +108,7 @@ class LibraryActions(private val vm: MainViewModel) {
                             // already there: still put the existing song into the new playlist
                             lib.allSongs().firstOrNull { vm.files.file(it.path).name.equals(name, true) }?.let { ids += it.id }
                             duplicates++; continue
-                                              }
+                        }
                         val copy = vm.files.copyFromUri(uri, name) ?: run { failed++; null } ?: continue
                         val meta = vm.files.readMeta(copy)
                         val relPath = vm.files.relative(copy) ?: continue
@@ -117,9 +118,14 @@ class LibraryActions(private val vm: MainViewModel) {
                         known += copy.name.lowercase() to copy.length()
                     }
                     if (playlistName != null && ids.isNotEmpty()) {
-                        var final = playlistName; var n = 2
-                        while (!lib.validPlaylistName(final)) final = "$playlistName ($n)".also { n++ }
-                        lib.createPlaylist(final, ids)
+                        val baseName: String = playlistName
+                        var finalName: String = baseName
+                        var n = 2
+                        while (!lib.validPlaylistName(finalName)) {
+                            finalName = "$baseName ($n)"
+                            n++
+                        }
+                        lib.createPlaylist(finalName, ids)
                     }
                 }
                 Triple(added, duplicates, failed)
