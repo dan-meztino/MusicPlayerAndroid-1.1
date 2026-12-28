@@ -68,7 +68,7 @@ fun BottomPlayer(vm: MainViewModel) {
                 )
                 TextButton(onClick = {
                     val next = speeds[(speeds.indexOf(vm.speed).let { if (it < 0) 1 else it } + 1) % speeds.size]
-                    vm.setSpeed(next)
+                    vm.setPlaybackSpeed(next)
                 }) { Text("%gx".format(vm.speed)) }
             }
 
